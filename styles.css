@@ -97,3 +97,35 @@ html[data-theme="light"] .project-tags span{color:#46554a}
 .back-top{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 10px var(--sans);transition:transform .2s,border-color .2s,background-color .2s,color .2s}
 .back-top>span{width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;color:var(--green);font-size:14px;line-height:1}
 .back-top:hover{transform:translateY(-2px);border-color:var(--green);background:var(--surface-hi);color:var(--ink)}
+@media(max-width:760px){html,body{width:100%;max-width:100%;overflow-x:clip}body{overscroll-behavior-x:none}.topbar{backdrop-filter:none}.reveal,.reveal.is-visible{opacity:1;transform:none;transition:none}.ambient,.orbit--outer,.orbit--inner,.hero-core,.status-dot,.approach-star,.visual-window,.route-path i,.chart-bars span{animation:none!important}.visual-window{transform:none}}
+.ambient{position:fixed}
+@media(max-width:640px){
+.approach{grid-template-columns:minmax(0,1fr) 82px;grid-template-areas:"index index" "title photo" "lede lede" "map map" "principles principles" "note note";gap:14px;margin-top:54px;padding:24px 0 28px;align-items:start}
+.approach__label,.approach__content,.profile-intro,.profile-intro__copy{display:contents!important}
+.approach__label>.section-index{grid-area:index}
+.profile-intro__copy h2{grid-area:title;font-size:32px;line-height:1.05;align-self:center}
+.profile-intro__copy p{grid-area:lede;max-width:none;margin:0;font-size:13px;line-height:1.65}
+.profile-photo{grid-area:photo;width:82px;height:82px;border-radius:50%;align-self:center}
+.project-map{grid-area:map;width:100%;margin:0}
+.principles{grid-area:principles;margin-top:0;gap:8px}
+.approach__content>.profile-note{grid-area:note;margin:0;font-size:11px}
+}
+@media(max-width:640px){
+.hero__actions{gap:16px}
+.hero__actions .btn--primary,.hero__actions .text-link{white-space:nowrap}
+}
+.hero-core>span,.hero-core>strong,.hero-core>small{transform:translateY(-15px)}
+.hero-art{--orbit-outer-size:340px;--orbit-inner-size:250px;--core-size:154px;--inner-node-offset:146.5px;--outer-node-offset:148.5px;--lower-node-offset:141.7px}
+.orbit--outer{width:var(--orbit-outer-size);height:var(--orbit-outer-size);z-index:0}
+.orbit--inner{width:var(--orbit-inner-size);height:var(--orbit-inner-size);z-index:0}
+.hero-core{position:relative;z-index:1;width:var(--core-size);height:var(--core-size)}
+.orbit-label{z-index:2;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);line-height:1.1;white-space:nowrap}
+.orbit-label--top{top:3px;right:auto;left:50%;transform:translateX(-50%)}
+.orbit-label--bottom{bottom:28px;left:50%;transform:translateX(-50%)}
+.orbit-node{z-index:2;line-height:1}
+.orbit-node--a{top:calc(50% - var(--inner-node-offset));left:calc(50% - 21.5px)}
+.orbit-node--b{top:calc(50% - 21.5px);right:auto;left:calc(50% + var(--outer-node-offset))}
+.orbit-node--c{bottom:calc(50% - var(--lower-node-offset));left:calc(50% - var(--lower-node-offset))}
+.art-caption{bottom:4px;left:50%;z-index:2;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:720px){.hero-art{height:360px}}
+@media(max-width:640px){.hero-art{--orbit-outer-size:275px;--orbit-inner-size:205px;--core-size:132px;--inner-node-offset:124px;--outer-node-offset:116px;--lower-node-offset:118.7px;height:320px}}
