@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (_) {}</script>
+  <title>LedgerGuard — Conciliación y Auditoría Multicanal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark brand__mark--ledger"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v19H5zM10 12h9M10 17h5M19 21l3 3 6-7"/><path d="M9 4v3m14-3v3"/></svg></span>
+        <div class="brand__text">
+          <strong>LedgerGuard</strong>
+          <span>Control Operativo de Ingresos</span>
+        </div>
+      </a>
+
+      <div class="topbar__right">
+        <a class="back-link" href="../index.html" aria-label="Volver al portafolio"><span aria-hidden="true">←</span><span>Portafolio</span></a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo claro" title="Activar modo claro"><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Modo claro</span></button>
+        <span class="pill-live">
+          <span class="pill-live__dot"></span>
+          Motor local activo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="hero">
+      <div class="hero__copy">
+        <span class="kicker">Auditoría financiera y cruce multicanal</span>
+        <h1>Conciliación clara, <em>sin puntos ciegos</em> entre venta, pasarela y banco.</h1>
+        <p>
+          Cruza movimientos de caja/POS, liquidaciones de pasarela y extractos bancarios bajo reglas
+          explícitas. Identifica discrepancias, comisiones fuera de tarifa, lotes agrupados y casos
+          que exigen criterio humano.
+        </p>
+      </div>
+
+      <div class="hero__actions">
+        <button type="button" class="btn btn--primary" id="btnLoadDemo">
+          Cargar escenario de prueba
+        </button>
+        <button type="button" class="btn btn--secondary" id="btnRunAudit">
+          Ejecutar auditoría
+        </button>
+        <button type="button" class="btn btn--ghost" id="btnExportCsv">
+          Exportar CSV
+        </button>
+        <button type="button" class="btn btn--ghost btn--danger" id="btnClearAll">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- Resumen ejecutivo + barra de proporción -->
+    <section class="summary-strip" aria-label="Resumen ejecutivo">
+      <div class="kpi-grid">
+        <article class="kpi">
+          <span class="kpi__label">Ventas auditadas</span>
+          <strong class="kpi__value" id="kpiSalesTotal">—</strong>
+          <span class="kpi__sub" id="kpiSalesCount">Esperando datos</span>
+        </article>
+        <article class="kpi kpi--ok">
+          <span class="kpi__label">Monto conciliado</span>
+          <strong class="kpi__value" id="kpiMatchedTotal">—</strong>
+          <span class="kpi__sub">Respaldado en pasarela y banco</span>
+        </article>
+        <article class="kpi kpi--warn">
+          <span class="kpi__label">En revisión / discrepancia</span>
+          <strong class="kpi__value" id="kpiRiskTotal">—</strong>
+          <span class="kpi__sub">Diferencias, lotes o pendientes</span>
+        </article>
+        <article class="kpi kpi--bad">
+          <span class="kpi__label">Alertas críticas</span>
+          <strong class="kpi__value" id="kpiAlertsCount">—</strong>
+          <span class="kpi__sub">Comisión, duplicado o sin origen</span>
+        </article>
+      </div>
+
+      <div class="ratio-card">
+        <div class="ratio-card__header">
+          <span>Distribución del volumen auditado</span>
+          <span class="mono" id="ratioSummaryText">0% conciliado</span>
+        </div>
+        <div class="ratio-bar" role="img" aria-label="Proporción de conciliación y discrepancias">
+          <div class="ratio-bar__seg ratio-bar__seg--ok" id="barMatched" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--warn" id="barPending" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--bad" id="barAlerts" style="width: 0%"></div>
+        </div>
+        <div class="ratio-legend">
+          <span><i class="swatch swatch--ok"></i> Conciliado / Lote</span>
+          <span><i class="swatch swatch--warn"></i> Pendiente / Aclaración</span>
+          <span><i class="swatch swatch--bad"></i> Alerta crítica</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Espacio de trabajo -->
+    <div class="workspace">
+      <aside class="rail">
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Fuentes de datos</h2>
+            <span class="mono-tag">CSV / TSV</span>
+          </div>
+          <div class="surface__body source-stack">
+            <div class="source-box">
+              <div class="source-box__top">
+                <strong>Ventas / POS</strong>
+                <span class="mono-tag" id="countPos">0 filas</span>
+              </div>
+              <small>id, fecha, monto_bruto, canal, referencia, estado</small>
+              <div class="source-box__btns">
+                <button type="button" class="action-link" data-open-source="pos">Cargar / Pegar</button>
+                <button type="button" class="action-link action-link--muted" data-clear-source="pos">Vaciar</button>
+              </div>
+            </div>
+
+            <div class="source-box">
+              <div class="source-box__top">
+                <strong>Pasarela / Datáfono</strong>
+                <span class="mono-tag" id="countGateway">0 filas</span>
+              </div>
+              <small>id, fecha_liquidacion, monto_bruto, comision, neto, ref</small>
+              <div class="source-box__btns">
+                <button type="button" class="action-link" data-open-source="gateway">Cargar / Pegar</button>
+                <button type="button" class="action-link action-link--muted" data-clear-source="gateway">Vaciar</button>
+              </div>
+            </div>
+
+            <div class="source-box">
+              <div class="source-box__top">
+                <strong>Extracto bancario</strong>
+                <span class="mono-tag" id="countBank">0 filas</span>
+              </div>
+              <small>id, fecha_abono, monto_abono, descripcion, referencia</small>
+              <div class="source-box__btns">
+                <button type="button" class="action-link" data-open-source="bank">Cargar / Pegar</button>
+                <button type="button" class="action-link action-link--muted" data-clear-source="bank">Vaciar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Parámetros y reglas</h2>
+            <span class="mono-tag">REGLAS</span>
+          </div>
+          <div class="surface__body form-grid">
+            <div class="input-group">
+              <label for="ruleFeeRate">Comisión esperada (%)</label>
+              <input type="number" id="ruleFeeRate" value="2.9" min="0" max="100" step="0.05" />
+            </div>
+            <div class="input-group">
+              <label for="ruleFeeTol">Tolerancia comisión (pp)</label>
+              <input type="number" id="ruleFeeTol" value="0.25" min="0" max="50" step="0.05" />
+            </div>
+            <div class="input-group">
+              <label for="ruleWindow">Ventana días (±)</label>
+              <input type="number" id="ruleWindow" value="3" min="0" max="60" step="1" />
+            </div>
+            <div class="input-group">
+              <label for="ruleAmountTol">Tolerancia monto ($)</label>
+              <input type="number" id="ruleAmountTol" value="100" min="0" step="10" />
+            </div>
+            <div class="input-group input-group--span">
+              <label class="check-row">
+                <input type="checkbox" id="ruleDetectDupes" checked />
+                <span>Marcar duplicados por referencia y monto</span>
+              </label>
+            </div>
+            <p class="hint-text input-group--span" id="runStatusText">
+              Listo para auditar. Carga el escenario o importa archivos.
+            </p>
+          </div>
+        </section>
+      </aside>
+
+      <div class="content-col">
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Registro de hallazgos</h2>
+            <span class="mono-tag" id="resultsCounter">0 registros</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="filterSearch"
+              class="control control--grow"
+              placeholder="Filtrar por referencia, ID, canal o diagnóstico..."
+              aria-label="Buscar hallazgos"
+            />
+            <select id="filterStatus" class="control control--select" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+            </select>
+            <select id="filterChannel" class="control control--select" aria-label="Filtrar por canal">
+              <option value="">Todos los canales</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Estado</th>
+                  <th>Referencia</th>
+                  <th>Fecha</th>
+                  <th class="align-right">Bruto POS</th>
+                  <th class="align-right">Neto Pasarela</th>
+                  <th class="align-right">Abono Banco</th>
+                  <th>Motivo / Regla</th>
+                </tr>
+              </thead>
+              <tbody id="findingsBody"></tbody>
+            </table>
+
+            <div class="empty-box" id="emptyState">
+              <strong>Sin operaciones auditadas todavía</strong>
+              <p>Usa “Cargar escenario de prueba” para ver un ejemplo completo con casos reales.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface inspector" id="detailPanel">
+          <div class="surface__head">
+            <h2>Inspector de operación</h2>
+            <span class="mono-tag" id="detailBadge">SIN SELECCIÓN</span>
+          </div>
+          <div class="surface__body" id="detailBody">
+            <p class="hint-text">
+              Haz clic sobre cualquier fila para revisar el cruce entre POS, pasarela y extracto bancario,
+              leer el criterio aplicado y guardar notas de seguimiento.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="backdrop" id="importModal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="dialog__head">
+        <div>
+          <h2 id="modalTitle">Importar fuente</h2>
+          <p>Selecciona un archivo CSV/TSV o pega filas con encabezado.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--xs" id="btnCloseModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="dialog__body">
+        <div class="input-group">
+          <label for="fileInput">Archivo CSV / TSV</label>
+          <input type="file" id="fileInput" accept=".csv,.tsv,.txt" />
+        </div>
+        <div class="input-group">
+          <label for="pasteInput">O pega datos delimitados</label>
+          <textarea id="pasteInput" rows="7" class="code-area"></textarea>
+        </div>
+        <div class="input-group">
+          <label>Asignación de columnas</label>
+          <div class="mapper-grid" id="mapContainer"></div>
+        </div>
+        <p class="dialog__status" id="modalMessage"></p>
+      </div>
+      <div class="dialog__foot">
+        <button type="button" class="btn btn--ghost" id="btnCancelModal">Cancelar</button>
+        <button type="button" class="btn btn--primary" id="btnConfirmImport">Aplicar fuente</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../theme.js" defer></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (_) {}</script>
+  <title>MarginLab — Margen Real, Precios y Simulador de Escenarios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark brand__mark--margin"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26h23M7 23l6-7 5 3 8-11M20 8h6v6"/><path d="M9 25V20m8 5v-8m8 8V8"/></svg></span>
+        <div class="brand__text">
+          <strong>MarginLab</strong>
+          <span>Unit Economics y Rentabilidad Operativa</span>
+        </div>
+      </a>
+
+      <div class="topbar__right">
+        <a class="back-link" href="../index.html" aria-label="Volver al portafolio"><span aria-hidden="true">←</span><span>Portafolio</span></a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo claro" title="Activar modo claro"><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Modo claro</span></button>
+        <span class="pill-live">
+          <span class="pill-live__dot"></span>
+          Modelo de margen activo
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="hero">
+      <div class="hero__copy">
+        <span class="kicker">Rentabilidad por producto, canal y volumen</span>
+        <h1>El precio de lista no basta: mide el <em>margen real</em> cuando entra toda la operación.</h1>
+        <p>
+          Calcula el margen neto por unidad y por lote sumando insumos, empaque, comisiones de
+          canal, logística, mermas y costos fijos prorrateados. Simula subidas de costos,
+          descuentos o metas de margen antes de cambiar un precio.
+        </p>
+      </div>
+
+      <div class="hero__actions">
+        <button type="button" class="btn btn--primary" id="btnLoadSample">
+          Cargar catálogo ejemplo
+        </button>
+        <button type="button" class="btn btn--secondary" id="btnNewProduct">
+          Nuevo producto
+        </button>
+        <button type="button" class="btn btn--ghost" id="btnExportCsv">
+          Exportar análisis CSV
+        </button>
+        <button type="button" class="btn btn--ghost btn--danger" id="btnReset">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- KPIs + barra de composición del precio -->
+    <section class="summary-strip" aria-label="Resumen de rentabilidad">
+      <div class="kpi-grid">
+        <article class="kpi">
+          <span class="kpi__label">Margen neto promedio</span>
+          <strong class="kpi__value" id="kpiAvgMargin">—</strong>
+          <span class="kpi__sub" id="kpiProductCount">Sin productos en catálogo</span>
+        </article>
+        <article class="kpi kpi--ok">
+          <span class="kpi__label">Utilidad neta simulada</span>
+          <strong class="kpi__value" id="kpiSimProfit">—</strong>
+          <span class="kpi__sub">Según volumen y sensibilidad</span>
+        </article>
+        <article class="kpi kpi--warn">
+          <span class="kpi__label">Productos bajo meta</span>
+          <strong class="kpi__value" id="kpiBelowTarget">0</strong>
+          <span class="kpi__sub">Requieren ajuste de precio o costo</span>
+        </article>
+        <article class="kpi kpi--bad">
+          <span class="kpi__label">En pérdida operativa</span>
+          <strong class="kpi__value" id="kpiNegative">0</strong>
+          <span class="kpi__sub">Margen neto unitario negativo</span>
+        </article>
+      </div>
+
+      <div class="ratio-card">
+        <div class="ratio-card__header">
+          <span>Estructura del producto seleccionado</span>
+          <span class="mono-tag" id="breakdownPriceLabel">Precio: —</span>
+        </div>
+        <div class="ratio-bar" role="img" aria-label="Composición de costos variables, fijos y utilidad">
+          <div class="ratio-bar__seg ratio-bar__seg--bad" id="segVarCost" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--warn" id="segFixedCost" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--ok" id="segProfit" style="width: 0%"></div>
+        </div>
+        <div class="ratio-legend">
+          <span><i class="swatch swatch--bad"></i> Costos variables + comisión</span>
+          <span><i class="swatch swatch--warn"></i> Costo fijo unitario</span>
+          <span><i class="swatch swatch--ok"></i> Utilidad neta</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Espacio de trabajo -->
+    <div class="workspace">
+      <div class="content-col">
+        <!-- Catálogo -->
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Catálogo y diagnóstico de margen</h2>
+            <span class="mono-tag" id="catalogCounter">0 SKUs</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="filterSearch"
+              class="control control--grow"
+              placeholder="Buscar producto, SKU o canal..."
+              aria-label="Buscar productos"
+            />
+            <select id="filterChannel" class="control control--select" aria-label="Filtrar por canal">
+              <option value="">Canal: todos</option>
+            </select>
+            <select id="filterHealth" class="control control--select" aria-label="Filtrar por salud">
+              <option value="">Salud: todos</option>
+              <option value="healthy">Saludable (sobre meta)</option>
+              <option value="warning">Ajustado (bajo meta)</option>
+              <option value="loss">Pérdida neta</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table class="lab-table">
+              <thead>
+                <tr>
+                  <th>Producto / SKU</th>
+                  <th>Canal</th>
+                  <th class="align-right">Precio</th>
+                  <th class="align-right">Costo total/u</th>
+                  <th class="align-right">Margen neto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="catalogBody"></tbody>
+            </table>
+
+            <div class="empty-box" id="emptyState">
+              <strong>No hay productos cargados</strong>
+              <p>Pulsa “Cargar catálogo ejemplo” para simular precios, comisiones y escenarios.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inspector unitario y recomendación de precio -->
+        <section class="surface" id="detailPanel">
+          <div class="surface__head">
+            <h2>Desglose unitario y precio objetivo</h2>
+            <span class="mono-tag" id="detailSku">SIN SELECCIÓN</span>
+          </div>
+          <div class="surface__body" id="detailBody">
+            <p class="hint-text">
+              Selecciona un producto de la tabla para ver el desglose de costos variables, comisión,
+              prorrateo de costos fijos, punto de equilibrio y precio sugerido para alcanzar tu margen meta.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panel derecho: Simulador y costos fijos -->
+      <aside class="rail">
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Simulador de escenarios</h2>
+            <span class="mono-tag">SENSIBILIDAD</span>
+          </div>
+          <div class="surface__body">
+            <div class="input-group">
+              <label for="simTargetMargin">Margen neto objetivo (%)</label>
+              <input type="number" id="simTargetMargin" value="25" min="0" max="90" step="1" />
+            </div>
+
+            <div class="input-group">
+              <div class="slider-label">
+                <label for="simInputDelta">Variación insumos y empaque (%)</label>
+                <span class="mono-tag" id="simInputDeltaVal">0%</span>
+              </div>
+              <input type="range" id="simInputDelta" min="-30" max="60" step="1" value="0" />
+            </div>
+
+            <div class="input-group">
+              <div class="slider-label">
+                <label for="simDiscount">Descuento / promoción en precio (%)</label>
+                <span class="mono-tag" id="simDiscountVal">0%</span>
+              </div>
+              <input type="range" id="simDiscount" min="0" max="40" step="1" value="0" />
+            </div>
+
+            <div class="input-group">
+              <div class="slider-label">
+                <label for="simVolumeDelta">Variación de volumen estimado (%)</label>
+                <span class="mono-tag" id="simVolumeDeltaVal">0%</span>
+              </div>
+              <input type="range" id="simVolumeDelta" min="-50" max="100" step="5" value="0" />
+            </div>
+
+            <div class="two-col" style="margin-bottom: 12px;">
+              <button type="button" class="btn btn--ghost btn--xs" id="btnResetSim">Restablecer</button>
+              <button type="button" class="btn btn--secondary btn--xs" id="btnApplyPriceToSelected">
+                Aplicar precio sugerido
+              </button>
+            </div>
+
+            <p class="hint-text" id="simHint">
+              Los deslizadores recalculan al instante el catálogo y la utilidad proyectada.
+            </p>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Costos fijos del periodo</h2>
+            <span class="mono-tag">PRORRATEO</span>
+          </div>
+          <div class="surface__body">
+            <div class="input-group">
+              <label for="fixedMonthlyTotal">Total costos fijos mensuales ($ COP)</label>
+              <input type="number" id="fixedMonthlyTotal" value="2400000" min="0" step="50000" />
+            </div>
+            <div class="input-group">
+              <label for="fixedAllocMode">Criterio de prorrateo</label>
+              <select id="fixedAllocMode" class="control">
+                <option value="volume">Por volumen de unidades estimadas</option>
+                <option value="revenue">Proporcional a ingresos por SKU</option>
+                <option value="equal">Reparto equitativo entre SKUs activos</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn--primary btn--full" id="btnSaveFixed">
+              Actualizar costos fijos
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal Crear / Editar Producto -->
+  <div class="backdrop" id="productModal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle">
+      <div class="dialog__head">
+        <div>
+          <h2 id="prodModalTitle">Nuevo producto</h2>
+          <p>Define precio, canal, costos unitarios y volumen estimado del periodo.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--xs" id="btnCloseProdModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="dialog__body">
+        <div class="two-col">
+          <div class="input-group">
+            <label for="pName">Nombre del producto</label>
+            <input type="text" id="pName" placeholder="Ej. Combo Churros x6" />
+          </div>
+          <div class="input-group">
+            <label for="pSku">SKU / Código</label>
+            <input type="text" id="pSku" placeholder="Ej. CHR-06" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="input-group">
+            <label for="pChannel">Canal de venta</label>
+            <select id="pChannel" class="control">
+              <option>Mostrador / Local</option>
+              <option>Web directa</option>
+              <option>Marketplace / App</option>
+              <option>Mayorista</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="pPrice">Precio de venta unitario ($ COP)</label>
+            <input type="number" id="pPrice" min="0" step="100" value="18000" />
+          </div>
+        </div>
+
+        <div class="three-col">
+          <div class="input-group">
+            <label for="pMaterial">Insumos / materia prima ($)</label>
+            <input type="number" id="pMaterial" min="0" step="100" value="4200" />
+          </div>
+          <div class="input-group">
+            <label for="pPackaging">Empaque y etiquetado ($)</label>
+            <input type="number" id="pPackaging" min="0" step="50" value="900" />
+          </div>
+          <div class="input-group">
+            <label for="pLogistics">Envío / despacho unitario ($)</label>
+            <input type="number" id="pLogistics" min="0" step="100" value="1500" />
+          </div>
+        </div>
+
+        <div class="three-col">
+          <div class="input-group">
+            <label for="pFeePct">Comisión canal / pasarela (%)</label>
+            <input type="number" id="pFeePct" min="0" max="100" step="0.1" value="3.5" />
+          </div>
+          <div class="input-group">
+            <label for="pWastePct">Merma / desperdicio (%)</label>
+            <input type="number" id="pWastePct" min="0" max="100" step="0.5" value="3" />
+          </div>
+          <div class="input-group">
+            <label for="pVolume">Volumen mensual estimado (uds)</label>
+            <input type="number" id="pVolume" min="1" step="10" value="250" />
+          </div>
+        </div>
+
+        <p class="dialog__status" id="prodModalError"></p>
+      </div>
+
+      <div class="dialog__foot">
+        <button type="button" class="btn btn--ghost" id="btnCancelProdModal">Cancelar</button>
+        <button type="button" class="btn btn--primary" id="btnSaveProdModal">Guardar producto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../theme.js" defer></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (_) {}</script>
+  <meta name="theme-color" content="#101513" />
+  <meta name="description" content="Portafolio de herramientas web para operaciones, finanzas y automatización." />
+  <title>Suite Operativa — Portafolio de productos digitales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div class="ambient ambient--one" aria-hidden="true"></div>
+  <div class="ambient ambient--two" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a href="#top" class="brand" aria-label="Suite Operativa, inicio">
+        <span class="brand__mark">SO<span>↗</span></span>
+        <span class="brand__text"><strong>Suite Operativa</strong><small>PRODUCTOS DIGITALES · PORTAFOLIO</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#proyectos">Proyectos</a>
+        <a href="#sobre-mi">Perfil</a>
+        <a href="#proyectos" class="nav-cta">Ver herramientas <span>↗</span></a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo claro" title="Activar modo claro"><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Modo claro</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container page">
+    <section class="hero">
+      <div class="hero__copy reveal">
+        <div class="eyebrow"><span class="status-dot"></span> RONALDO SALAZAR · PORTAFOLIO</div>
+        <h1>Construyo<br /><em>herramientas web.</em></h1>
+        <p class="hero__lede">Soy Ronaldo Salazar. Me interesa el desarrollo web y el soporte técnico; aquí comparto tres proyectos interactivos que he creado para resolver tareas concretas.</p>
+        <div class="hero__actions">
+          <a href="#proyectos" class="btn btn--primary">Explorar proyectos <span>↓</span></a>
+          <a href="#sobre-mi" class="text-link">Conoce mi perfil <span>↗</span></a>
+        </div>
+        <div class="hero__meta"><span>03 productos interactivos</span><i></i><span>Hechos para resolver problemas reales</span></div>
+      </div>
+      <div class="hero-art reveal" aria-label="Diagrama ilustrativo de una operación conectada">
+        <div class="orbit orbit--outer"></div><div class="orbit orbit--inner"></div>
+        <div class="orbit-label orbit-label--top">OPERACIÓN</div><div class="orbit-label orbit-label--bottom">DATOS → DECISIONES</div>
+        <div class="hero-core"><span class="core-icon">✳</span><strong>SISTEMAS<br />ÚTILES</strong><small>WEB · REGLAS · ANÁLISIS</small></div>
+        <div class="orbit-node orbit-node--a">$</div><div class="orbit-node orbit-node--b">↗</div><div class="orbit-node orbit-node--c">✓</div>
+        <div class="art-caption"><span class="status-dot"></span> 3 FLUJOS LISTOS PARA EXPLORAR</div>
+      </div>
+    </section>
+
+    <section id="proyectos" class="projects-section">
+      <div class="section-head reveal"><div><span class="section-index">01 / PROYECTOS</span><h2>Herramientas para el día a día.</h2></div><p>Prueba los flujos con escenarios de ejemplo<br />y explora las decisiones por dentro.</p></div>
+      <div class="projects-grid">
+        <article class="project-card project-card--ledger reveal" style="--delay: 0ms">
+          <div class="project-card__top"><span class="project-number project-number--ledger"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v18H5zM10 12h7M10 17h4M19 19l3 3 6-7"/><path d="M9 4v3m14-3v3"/></svg><span>01</span></span><span class="project-type">FINANZAS · CONCILIACIÓN</span></div>
+          <div class="project-visual visual-ledger" aria-hidden="true"><div class="visual-window"><div class="window-dots"><i></i><i></i><i></i></div><div class="ledger-line"><span>Venta</span><b>+ $120.000</b><em>OK</em></div><div class="ledger-line"><span>Pasarela</span><b>− $4.800</b><em>OK</em></div><div class="ledger-line ledger-line--alert"><span>Comisión</span><b>5,0 %</b><em>REVISAR</em></div></div><span class="visual-glow"></span></div>
+          <h3>LedgerGuard</h3><p>Cruza ventas, liquidaciones y abonos bancarios. Señala diferencias, duplicados y depósitos agrupados.</p>
+          <div class="project-tags"><span>Importar CSV / TSV</span><span>Reglas auditables</span><span>Exportar hallazgos</span></div>
+          <a href="ledgerguard/index.html" class="project-link">Abrir LedgerGuard <span>↗</span></a>
+        </article>
+        <article class="project-card project-card--route reveal" style="--delay: 100ms">
+          <div class="project-card__top"><span class="project-number project-number--route"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="25" cy="24" r="3"/><circle cx="25" cy="8" r="3"/><path d="M10 8h7a5 5 0 0 1 5 5v8M10 8v11a5 5 0 0 0 5 5h7"/></svg><span>02</span></span><span class="project-type">ATENCIÓN · ENRUTAMIENTO</span></div>
+          <div class="project-visual visual-route" aria-hidden="true"><div class="route-message"><span class="message-avatar">CL</span><span>Mi pedido no llegó hoy, ¿me ayudan?</span></div><div class="route-path"><i></i><i></i><i></i></div><div class="route-result"><span>PRIORIDAD</span><strong>P1 <small>· Logística</small></strong><b>Regla aplicada ✓</b></div><span class="visual-glow"></span></div>
+          <h3>RouteDesk AI</h3><p>Clasifica mensajes, extrae señales y aplica reglas para priorizar, pedir contexto o asignar cada caso.</p>
+          <div class="project-tags"><span>Reglas primero</span><span>Procesamiento por lotes</span><span>Borradores de respuesta</span></div>
+          <a href="routedesk-ai/index.html" class="project-link">Abrir RouteDesk AI <span>↗</span></a>
+        </article>
+        <article class="project-card project-card--margin reveal" style="--delay: 200ms">
+          <div class="project-card__top"><span class="project-number project-number--margin"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26h23M7 23l6-7 5 3 8-11"/><path d="M20 8h6v6M9 25V19m8 6v-8m8 8V7"/></svg><span>03</span></span><span class="project-type">FINANZAS · UNIT ECONOMICS</span></div>
+          <div class="project-visual visual-margin" aria-hidden="true"><div class="margin-chart"><div class="chart-axis"><i>100%</i><i>50%</i><i>0%</i></div><div class="chart-bars"><span style="--bar: 48%"><b>Costos</b></span><span style="--bar: 68%"><b>Canal</b></span><span style="--bar: 82%"><b>Meta</b></span><span style="--bar: 94%"><b>Precio</b></span></div></div><div class="chart-label">MARGEN NETO <strong>+ 8,4%</strong></div><span class="visual-glow"></span></div>
+          <h3>MarginLab</h3><p>Calcula margen por producto y canal, distribuye costos fijos y explora escenarios de precio.</p>
+          <div class="project-tags"><span>Simulación</span><span>Prorrateo</span><span>Precio objetivo</span></div>
+          <a href="marginlab/index.html" class="project-link">Abrir MarginLab <span>↗</span></a>
+        </article>
+      </div>
+      <p class="demo-note"><span>ⓘ</span> Los escenarios incluidos usan datos ficticios. Puedes reemplazarlos con tus propios archivos desde cada herramienta.</p>
+    </section>
+
+    <section id="sobre-mi" class="approach reveal">
+      <div class="approach__label"><span class="section-index">02 / PERFIL</span><figure class="profile-photo"><img src="assets/portrait-ronaldo.jpg" alt="Retrato de Ronaldo Salazar" /></figure></div>
+      <div class="approach__content">
+        <div class="profile-intro">
+          <div class="profile-intro__copy">
+            <h2>Ronaldo<br /><em>Salazar.</em></h2>
+            <p>Me gusta convertir problemas concretos en herramientas claras. En estos proyectos trabajo con interfaces, datos y reglas para que cada flujo sea fácil de entender.</p>
+          </div>
+          <section class="project-map" data-project-map data-map-state="ledgerguard" aria-label="Explora cómo funcionan mis tres proyectos">
+            <span class="project-map__eyebrow">UN MÉTODO, TRES HERRAMIENTAS</span>
+            <div class="project-map__choices" role="group" aria-label="Elige un proyecto para ver su flujo">
+              <button class="project-map__choice is-active" type="button" data-map-choice="ledgerguard" aria-pressed="true"><span>01</span>LedgerGuard</button>
+              <button class="project-map__choice" type="button" data-map-choice="routedesk" aria-pressed="false"><span>02</span>RouteDesk</button>
+              <button class="project-map__choice" type="button" data-map-choice="marginlab" aria-pressed="false"><span>03</span>MarginLab</button>
+            </div>
+            <div class="project-map__flow" data-map-flow aria-hidden="true">
+              <span class="project-map__stage"><small>01</small><strong data-map-stage="0">VENTA</strong></span><i>→</i>
+              <span class="project-map__stage"><small>02</small><strong data-map-stage="1">PASARELA</strong></span><i>→</i>
+              <span class="project-map__stage"><small>03</small><strong data-map-stage="2">BANCO</strong></span>
+            </div>
+            <div class="project-map__detail" aria-live="polite" aria-atomic="true">
+              <strong data-map-title>Cruzo los movimientos</strong>
+              <p data-map-description>Relaciono venta, pasarela y banco para encontrar diferencias y facilitar su revisión.</p>
+            </div>
+          </section>
+        </div>
+        <div class="principles">
+          <div><span>FRONTEND</span><strong>Interfaces web</strong><small>HTML5 · CSS3 · JavaScript</small></div>
+          <div><span>DATOS Y LÓGICA</span><strong>Importación y reglas</strong><small>CSV · TSV · JSON · validación · localStorage</small></div>
+          <div><span>MI MÉTODO</span><strong>Probar y mejorar</strong><small>Diseño adaptable · depuración · casos de prueba variados</small></div>
+        </div>
+        <p class="profile-note">Mi formación en soporte técnico (IUTM, 2015) complementa lo que practico aquí.</p>
+      </div>
+    </section>
+
+    <section id="contacto" class="contact-card reveal">
+      <span class="section-index">03 / PROYECTOS</span><div><h2>Explora los proyectos<br />y sus flujos.</h2><p>Las herramientas incluyen escenarios ficticios; puedes importar o editar datos de prueba en cada una.</p></div><a href="#proyectos" class="contact-button" aria-label="Ver los proyectos">↗</a>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer__inner"><a class="brand brand--footer" href="#top"><span class="brand__mark">SO<span>↗</span></span><span class="brand__text"><strong>Suite Operativa</strong><small>HTML · CSS · JAVASCRIPT</small></span></a><span class="footer-note">Gracias por pasarte.</span><a class="back-top" href="#top" aria-label="Volver arriba"><span aria-hidden="true">↑</span>Volver arriba</a></div></footer>
+  <script src="theme.js" defer></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (_) {}</script>
+  <title>RouteDesk AI — Triaje y Enrutamiento Operativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark brand__mark--route"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="25" cy="24" r="3"/><circle cx="25" cy="8" r="3"/><path d="M10 8h7a5 5 0 0 1 5 5v8M10 8v11a5 5 0 0 0 5 5h7"/></svg></span>
+        <div class="brand__text">
+          <strong>RouteDesk AI</strong>
+          <span>Triaje y Enrutamiento Operativo</span>
+        </div>
+      </a>
+
+      <div class="topbar__right">
+        <a class="back-link" href="../index.html" aria-label="Volver al portafolio"><span aria-hidden="true">←</span><span>Portafolio</span></a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activar modo claro" title="Activar modo claro"><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Modo claro</span></button>
+        <span class="pill-live">
+          <span class="pill-live__dot"></span>
+          Reglas deterministas activas
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="hero">
+      <div class="hero__copy">
+        <span class="kicker">Recepción inteligente y control de SLA</span>
+        <h1>Clasifica solicitudes desordenadas con <em>criterio auditado</em>, no a ciegas.</h1>
+        <p>
+          Extrae intención, referencia de pedido, monto y señales de urgencia desde mensajes reales.
+          Las reglas de negocio mantienen la autoridad final para priorizar, pedir aclaraciones o
+          enrutar cada caso al equipo exacto.
+        </p>
+      </div>
+
+      <div class="hero__actions">
+        <button type="button" class="btn btn--primary" id="btnLoadScenario">
+          Cargar escenario realista
+        </button>
+        <button type="button" class="btn btn--secondary" id="btnOpenSingle">
+          Nueva solicitud
+        </button>
+        <button type="button" class="btn btn--ghost" id="btnOpenBatch">
+          Importar lote
+        </button>
+        <button type="button" class="btn btn--ghost" id="btnExportCsv">
+          Exportar CSV
+        </button>
+        <button type="button" class="btn btn--ghost btn--danger" id="btnResetAll">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- KPIs y distribución -->
+    <section class="summary-strip" aria-label="Resumen de bandeja">
+      <div class="kpi-grid">
+        <article class="kpi">
+          <span class="kpi__label">Total recibidas</span>
+          <strong class="kpi__value" id="kpiTotal">0</strong>
+          <span class="kpi__sub">Tickets en bandeja</span>
+        </article>
+        <article class="kpi kpi--bad">
+          <span class="kpi__label">Prioridad P1 / Críticas</span>
+          <strong class="kpi__value" id="kpiP1">0</strong>
+          <span class="kpi__sub">Escalamiento inmediato</span>
+        </article>
+        <article class="kpi kpi--warn">
+          <span class="kpi__label">Requieren aclaración</span>
+          <strong class="kpi__value" id="kpiClarify">0</strong>
+          <span class="kpi__sub">Dato faltante o ambigüedad</span>
+        </article>
+        <article class="kpi kpi--ok">
+          <span class="kpi__label">Enrutadas / Resueltas</span>
+          <strong class="kpi__value" id="kpiDone">0</strong>
+          <span class="kpi__sub">Con cola operativa asignada</span>
+        </article>
+      </div>
+
+      <div class="ratio-card">
+        <div class="ratio-card__header">
+          <span>Salud de clasificación de la cola</span>
+          <span class="mono-tag" id="ratioText">0% enrutadas limpias</span>
+        </div>
+        <div class="ratio-bar" role="img" aria-label="Distribución de prioridades en la bandeja">
+          <div class="ratio-bar__seg ratio-bar__seg--ok" id="barRouted" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--warn" id="barClarify" style="width: 0%"></div>
+          <div class="ratio-bar__seg ratio-bar__seg--bad" id="barCritical" style="width: 0%"></div>
+        </div>
+        <div class="ratio-legend">
+          <span><i class="swatch swatch--ok"></i> Enrutada / Resuelta</span>
+          <span><i class="swatch swatch--warn"></i> Aclaración / Revisión</span>
+          <span><i class="swatch swatch--bad"></i> Crítica P1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Espacio de trabajo -->
+    <div class="workspace">
+      <div class="content-col">
+        <!-- Cola de tickets -->
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Cola operativa de solicitudes</h2>
+            <span class="mono-tag" id="queueCounter">0 tickets</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="filterSearch"
+              class="control control--grow"
+              placeholder="Buscar remitente, referencia, asunto o mensaje..."
+              aria-label="Buscar tickets"
+            />
+            <select id="filterPriority" class="control control--select" aria-label="Filtrar prioridad">
+              <option value="">Prioridad: todas</option>
+              <option value="P1">P1 · Crítica</option>
+              <option value="P2">P2 · Media</option>
+              <option value="P3">P3 · Estándar</option>
+              <option value="Aclaración">Aclaración</option>
+            </select>
+            <select id="filterQueue" class="control control--select" aria-label="Filtrar cola">
+              <option value="">Cola: todas</option>
+            </select>
+            <select id="filterStatus" class="control control--select" aria-label="Filtrar estado">
+              <option value="">Estado: todos</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table class="desk-table">
+              <thead>
+                <tr>
+                  <th>Prioridad</th>
+                  <th>Solicitud / Remitente</th>
+                  <th>Intención</th>
+                  <th>Cola asignada</th>
+                  <th>Estado</th>
+                  <th class="align-right">Confianza</th>
+                </tr>
+              </thead>
+              <tbody id="ticketsBody"></tbody>
+            </table>
+
+            <div class="empty-box" id="emptyState">
+              <strong>Bandeja vacía</strong>
+              <p>Pulsa “Cargar escenario realista” para simular el triaje de solicitudes reales.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inspector del ticket -->
+        <section class="surface" id="detailPanel">
+          <div class="surface__head">
+            <h2>Inspector y trazabilidad del ticket</h2>
+            <span class="mono-tag" id="detailBadge">SIN SELECCIÓN</span>
+          </div>
+          <div class="surface__body" id="detailBody">
+            <p class="hint-text">
+              Selecciona una solicitud en la tabla para ver el mensaje original, entidades extraídas,
+              reglas activadas, reasignar su cola y generar un borrador de respuesta.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panel derecho: Reglas + API opcional -->
+      <aside class="rail">
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Reglas de negocio</h2>
+            <span class="mono-tag">AUTORIDAD FINAL</span>
+          </div>
+          <div class="surface__body">
+            <div class="rules-list" id="rulesContainer"></div>
+
+            <div class="threshold-box">
+              <div class="input-group">
+                <label for="cfgVipAmount">Umbral monto VIP ($ COP)</label>
+                <input type="number" id="cfgVipAmount" value="500000" min="0" step="50000" />
+              </div>
+              <div class="input-group">
+                <label for="cfgMinConfidence">Confianza mínima (%)</label>
+                <input type="number" id="cfgMinConfidence" value="55" min="0" max="100" step="5" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn--primary btn--full" id="btnApplyRules">
+              Guardar reglas y reprocesar
+            </button>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface__head">
+            <h2>Extractor API opcional</h2>
+            <span class="mono-tag">SIN CLAVE POR DEFECTO</span>
+          </div>
+          <div class="surface__body">
+            <p class="hint-text" style="margin-bottom: 12px;">
+              Por defecto opera el motor heurístico local. Si deseas probar extracción semántica en
+              el ticket seleccionado, puedes usar una clave temporal en memoria.
+            </p>
+            <div class="input-group">
+              <label for="apiProvider">Proveedor</label>
+              <select id="apiProvider" class="control">
+                <option value="local">Motor local (predeterminado)</option>
+                <option value="openai">OpenAI compatible</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+            </div>
+            <div id="apiConfigBox" hidden>
+              <div class="input-group">
+                <label for="apiKey">API Key (solo en memoria)</label>
+                <input type="password" id="apiKey" autocomplete="off" placeholder="sk-... o AIza..." />
+              </div>
+              <div class="input-group">
+                <label for="apiModel">Modelo</label>
+                <input type="text" id="apiModel" value="gpt-4o-mini" />
+              </div>
+              <button type="button" class="btn btn--secondary btn--full" id="btnRunApiSelected">
+                Analizar ticket seleccionado con API
+              </button>
+            </div>
+            <p class="hint-text" id="apiStatusText" style="margin-top: 10px;">
+              Motor local activo.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal Nueva Solicitud / Lote -->
+  <div class="backdrop" id="ticketModal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="dialog__head">
+        <div>
+          <h2 id="modalTitle">Nueva solicitud</h2>
+          <p id="modalSubtitle">Ingresa los datos del mensaje para clasificar y enrutar.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--xs" id="btnCloseModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="dialog__body">
+        <div id="singleModeForm">
+          <div class="two-col">
+            <div class="input-group">
+              <label for="inChannel">Canal</label>
+              <select id="inChannel" class="control">
+                <option>Email</option>
+                <option>WhatsApp</option>
+                <option>Web</option>
+                <option>Marketplace</option>
+                <option>Teléfono</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="inSender">Remitente</label>
+              <input type="text" id="inSender" placeholder="Nombre o correo" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="inSubject">Asunto</label>
+            <input type="text" id="inSubject" placeholder="Resumen breve del caso" />
+          </div>
+          <div class="input-group">
+            <label for="inMessage">Mensaje del cliente</label>
+            <textarea id="inMessage" rows="5" placeholder="Escribe o pega el mensaje completo..."></textarea>
+          </div>
+        </div>
+
+        <div id="batchModeForm" hidden>
+          <div class="input-group">
+            <label for="batchFormat">Formato de entrada</label>
+            <select id="batchFormat" class="control">
+              <option value="blocks">Bloques separados por ---</option>
+              <option value="csv">CSV (canal,remitente,asunto,mensaje)</option>
+              <option value="json">JSON (arreglo de objetos)</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="batchFile">Subir archivo (.csv, .json, .txt)</label>
+            <input type="file" id="batchFile" accept=".csv,.json,.txt,.tsv" />
+          </div>
+          <div class="input-group">
+            <label for="batchInput">Contenido del lote</label>
+            <textarea
+              id="batchInput"
+              rows="8"
+              class="code-area"
+              placeholder="remitente: Ana Pérez&#10;canal: Email&#10;asunto: Pedido demorado&#10;mensaje: Mi pedido ORD-402 no llegó y lo necesito hoy.&#10;---&#10;remitente: Carlos&#10;mensaje: Quisiera saber el horario del sábado."
+            ></textarea>
+          </div>
+        </div>
+
+        <p class="dialog__status" id="modalFeedback"></p>
+      </div>
+
+      <div class="dialog__foot">
+        <button type="button" class="btn btn--ghost" id="btnCancelModal">Cancelar</button>
+        <button type="button" class="btn btn--primary" id="btnSubmitModal">Analizar y agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../theme.js" defer></script>
+  <script src="app.js"></script>
+</body>
+</html>
